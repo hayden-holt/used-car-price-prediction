@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 import matplotlib.pyplot as plt
+import sklearn as sk
+from sklearn.model_selection import train_test_split
 # -- pandas commands:
 #    head() - returns the first 5 rows of the dataframe
 #    shape - returns the number of rows and columns in the dataframe
@@ -41,13 +43,11 @@ def recordData(bmwdf):
    price_quartiles = bmwdf["price"].quantile([0.25, 0.5, 0.75])
    print(f"Mean price: {price_mean}")
    print(f"Quartiles: {price_quartiles.tolist()}")
+   correlation = bmwdf["mileage"].corr(bmwdf["price"])
+   print(f"Correlation between mileage and price: {correlation}")
+   dataPrep(bmwdf)
+   accuracyCheck(bmwdf)
 
-   
-
-   plt.boxplot(bmwdf["price"])
-   plt.title("Boxplot of Car Prices")
-   plt.ylabel("Price")
-   plt.show()
 
 def cleaning(bmwdf):
 
@@ -81,5 +81,40 @@ def cleaning(bmwdf):
     #Remove incorrect engine size (Petrol/Diesel cars with engine size = 0)
     mask = (bmwdf["engineSize"] == 0) & ((bmwdf["fuelType"] == "Petrol") | (bmwdf["fuelType"] == "Diesel"))
     bmwdf.drop(bmwdf[mask].index, inplace=True)
+
+
+def accuracyCheck(bmwdf):
+    plt.hist(bmwdf["price"], bins=30)
+    plt.xlabel("Price")
+    plt.ylabel("Frequency")
+    plt.title("Distribution of Car Prices")
+    plt.figure()
+    
+    plt.boxplot(bmwdf["price"])
+    plt.title("Boxplot of Car Prices")
+    plt.ylabel("Price")
+    plt.figure()
+    
+    plt.scatter(bmwdf["mileage"], bmwdf["price"])
+    plt.xlabel("Mileage")
+    plt.ylabel("Price")
+    plt.title("Scatter Plot of Mileage vs. Price")
+    plt.figure()
+
+    plt.bar(bmwdf["model"].value_counts().index, bmwdf["model"].value_counts().values)
+    plt.xlabel("Model")
+    plt.ylabel("Count")
+    plt.title("Count of Cars by Model")
+    plt.xticks(rotation=45)
+    plt.show()
+    
+def dataPrep(bmwdf):
+    x = bmwdf[["mileage", "year", "engineSize","model","fuelType", "transmission",  "tax", "mpg"]]
+    y = bmwdf["price"]
+
+    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+
+    print("verifying data prep")
+    print(x_train.shape, y_train.shape, x_test.shape, y_test.shape)
 
 main()
