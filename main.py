@@ -1,3 +1,4 @@
+from math import sqrt
 from pathlib import Path
 
 import pandas as pd
@@ -6,19 +7,6 @@ import sklearn as sk
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
-# -- pandas commands:
-#    head() - returns the first 5 rows of the dataframe
-#    shape - returns the number of rows and columns in the dataframe
-#    info() - returns a concise summary of the dataframe
-#    collumns - returns the column labels of the dataframe
-#    isnull() - returns a dataframe of the same shape as the original dataframe, with True for missing values and False for non-missing values
-
-#    duplicated() - returns a boolean series indicating whether each row is a duplicate of a previous row
-#    value_counts() - returns a series containing counts of unique values in a column
-#    nunique() - returns the number of unique values in a column
-#    describe() - returns a summary of statistics for numerical columns in the dataframe
-#
-
 
 
 
@@ -27,12 +15,14 @@ def main():
     csv_path = Path(__file__).resolve().parent / "data" / "bmw.csv"
     bmwdf = pd.read_csv(csv_path)
     print("BMW DataFrame Starting Info:")
-  #  recordData(bmwdf)
+    recordData(bmwdf)
 
     cleaning(bmwdf)
-
+    preModelAccuracyCheck(bmwdf)
     print("BMW DataFrame After Cleaning Info:")
     recordData(bmwdf)
+    x_train, y_train, x_test, y_test = dataPrep(bmwdf)
+    linearRegressionModel(x_train, y_train, x_test, y_test)
     pass
 
 def recordData(bmwdf):
@@ -47,8 +37,7 @@ def recordData(bmwdf):
    print(f"Quartiles: {price_quartiles.tolist()}")
    correlation = bmwdf["mileage"].corr(bmwdf["price"])
    print(f"Correlation between mileage and price: {correlation}")
-   dataPrep(bmwdf)
-   accuracyCheck(bmwdf)
+
 
 
 def cleaning(bmwdf):
@@ -85,7 +74,7 @@ def cleaning(bmwdf):
     bmwdf.drop(bmwdf[mask].index, inplace=True)
 
 
-def accuracyCheck(bmwdf):
+def preModelAccuracyCheck(bmwdf):
     plt.hist(bmwdf["price"], bins=30)
     plt.xlabel("Price")
     plt.ylabel("Frequency")
@@ -108,7 +97,7 @@ def accuracyCheck(bmwdf):
     plt.ylabel("Count")
     plt.title("Count of Cars by Model")
     plt.xticks(rotation=45)
-    plt.show()
+    plt.figure()
     
 def dataPrep(bmwdf):
     x = bmwdf[["mileage", "year", "engineSize","model","fuelType", "transmission",  "tax", "mpg"]]
@@ -127,6 +116,27 @@ def dataPrep(bmwdf):
 
     print(x_train.shape)
     print(x_test.shape)
+
+    return x_train, y_train, x_test, y_test
+
+def linearRegressionModel(x_train, y_train, x_test, y_test):
+    model = sk.linear_model.LinearRegression()
+    model.fit(x_train, y_train)
+    score = model.score(x_test, y_test)
+
+    #TESTING ACCURACY OF MODEL
+    print(f"Linear Regression Model Score: {score}")
+    MAE = sk.metrics.mean_absolute_error(y_test, model.predict(x_test))
+    MSE = sk.metrics.mean_squared_error(y_test, model.predict(x_test))
+    RMSE = sqrt(MSE)
+    print(f"Mean Absolute Error: {MAE}")
+    print(f"Root Mean Squared Error: {RMSE}")
+
+    plt.scatter(y_test, model.predict(x_test))
+    plt.xlabel("Actual Prices")
+    plt.ylabel("Predicted Prices")
+    plt.title("Actual vs Predicted Prices")
+    plt.show()
 
 main()
 
