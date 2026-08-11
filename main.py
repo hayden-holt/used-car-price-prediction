@@ -16,27 +16,31 @@ def main():
     bmwdf = pd.read_csv(csv_path)
     print("BMW DataFrame Starting Info:")
     recordData(bmwdf)
-
+    print("\nCleaning BMW DataFrame...")
     cleaning(bmwdf)
-    preModelAccuracyCheck(bmwdf)
     print("BMW DataFrame After Cleaning Info:")
     recordData(bmwdf)
+    print("\nPreparing Data for Modeling...")
+    preModelAccuracyCheck(bmwdf)
     x_train, y_train, x_test, y_test = dataPrep(bmwdf)
+    print("\nlinear Regression Model Results:")
     linearRegressionModel(x_train, y_train, x_test, y_test)
+    print("\nRandom Forest Model Results:")
+    randomForestModel(x_train, y_train, x_test, y_test)
     pass
 
 def recordData(bmwdf):
    rows, columns = bmwdf.shape
    duplicates = bmwdf.duplicated().sum()
-   print(f"Number of rows: {rows}")
-   print(f"Number of columns: {columns}")
-   print(f"Number of duplicates: {duplicates}")
+   print("Number of rows:", rows)
+   print("Number of columns:", columns)
+   print("Number of duplicates:", duplicates)
    price_mean = bmwdf["price"].mean()
    price_quartiles = bmwdf["price"].quantile([0.25, 0.5, 0.75])
-   print(f"Mean price: {price_mean}")
-   print(f"Quartiles: {price_quartiles.tolist()}")
+   print("Mean price:", price_mean)
+   print("Quartiles:", price_quartiles.tolist())
    correlation = bmwdf["mileage"].corr(bmwdf["price"])
-   print(f"Correlation between mileage and price: {correlation}")
+   print("Correlation between mileage and price:", correlation)
 
 
 
@@ -125,17 +129,38 @@ def linearRegressionModel(x_train, y_train, x_test, y_test):
     score = model.score(x_test, y_test)
 
     #TESTING ACCURACY OF MODEL
-    print(f"Linear Regression Model Score: {score}")
+    print("Linear Regression Model Score:", score)
     MAE = sk.metrics.mean_absolute_error(y_test, model.predict(x_test))
     MSE = sk.metrics.mean_squared_error(y_test, model.predict(x_test))
     RMSE = sqrt(MSE)
-    print(f"Mean Absolute Error: {MAE}")
-    print(f"Root Mean Squared Error: {RMSE}")
+    print("Mean Absolute Error:", MAE)
+    print("Root Mean Squared Error:", RMSE)
 
     plt.scatter(y_test, model.predict(x_test))
     plt.xlabel("Actual Prices")
     plt.ylabel("Predicted Prices")
-    plt.title("Actual vs Predicted Prices")
+    plt.title("Actual vs Predicted Prices (Linear Regression)")
+    plt.figure()
+
+def randomForestModel(x_train, y_train, x_test, y_test):
+    model = sk.ensemble.RandomForestRegressor(n_estimators=100, random_state=42)
+    model.fit(x_train, y_train)
+    score = model.score(x_test, y_test)
+    train_score = model.score(x_train, y_train)
+    print("Random Forest Model Training Score:", train_score)
+
+    #TESTING ACCURACY OF MODEL
+    print("Random Forest Model Score:", score)
+    MAE = sk.metrics.mean_absolute_error(y_test, model.predict(x_test))
+    MSE = sk.metrics.mean_squared_error(y_test, model.predict(x_test))
+    RMSE = sqrt(MSE)
+    print("Mean Absolute Error:", MAE)
+    print("Root Mean Squared Error:", RMSE)
+
+    plt.scatter(y_test, model.predict(x_test))
+    plt.xlabel("Actual Prices")
+    plt.ylabel("Predicted Prices")
+    plt.title("Actual vs Predicted Prices (Random Forest)")
     plt.show()
 
 main()
