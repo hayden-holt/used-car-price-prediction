@@ -3,7 +3,9 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 import sklearn as sk
+from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder
 # -- pandas commands:
 #    head() - returns the first 5 rows of the dataframe
 #    shape - returns the number of rows and columns in the dataframe
@@ -116,5 +118,15 @@ def dataPrep(bmwdf):
 
     print("verifying data prep")
     print(x_train.shape, y_train.shape, x_test.shape, y_test.shape)
+    encoder = OneHotEncoder(categories="auto", drop=None,handle_unknown="ignore", min_frequency=None, max_categories=None, sparse_output=True)
+
+    transformer = ColumnTransformer(transformers=[("encoder", encoder, ["model", "transmission", "fuelType"])], remainder="passthrough")
+    x_train = transformer.fit_transform(x_train)
+    x_test = transformer.transform(x_test)
+
+
+    print(x_train.shape)
+    print(x_test.shape)
 
 main()
+
